@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+---
+
+<Base title="Entrar — Área da organização" noindex>
+  <main class="page page-login">
+    <div class="wrap-login">
+      <a href={url()} class="link-mono">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M15 6l-6 6 6 6"></path>
+        </svg>
+        Voltar ao formulário
+      </a>
+
+      <header class="hero">
+        <div class="tag tag-preto">ÁREA DA ORGANIZAÇÃO</div>
+        <h1 class="h1-login">Entrar</h1>
+        <p class="mono-p">Acesso restrito à equipe que organiza o evento.</p>
+      </header>
+
+      <form class="card card-login" id="form-login" data-admin={url('admin/')}>
+        <div class="fita fita-esq" aria-hidden="true"></div>
+        <label class="campo">
+          <span class="rotulo">E-mail</span>
+          <input type="email" id="email" autocomplete="username" placeholder="voce@exemplo.com" required />
+        </label>
+        <label class="campo">
+          <span class="rotulo">Senha</span>
+          <input type="password" id="senha" autocomplete="current-password" placeholder="••••••••" required />
+        </label>
+        <p class="erro" id="erro" role="alert" hidden></p>
+        <button type="submit" class="btn-enviar btn-largo" id="entrar">
+          Entrar
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14M13 6l6 6-6 6"></path>
+          </svg>
+        </button>
+      </form>
+
+      <span class="brush brush-dir">obrigado por servir!</span>
+    </div>
+  </main>
+
+  <script>
+    import { entrar, sair, usuarioEhAdmin } from '../lib/supabase';
+
+    const form = document.getElementById('form-login') as HTMLFormElement;
+    const destino = form.dataset.admin!;
+    const email = document.getElementById('email') as HTMLInputElement;
+    const senha = document.getElementById('senha') as HTMLInputElement;
+    const erro = document.getElementById('erro')!;
+    const botao = document.getElementById('entrar') as HTMLButtonElement;
+
+    function mostrarErro(msg: string) {
+      erro.textContent = msg;
+      erro.hidden = !msg;
+    }
+
+    // Já logado como admin? Vai direto ao painel.
+    usuarioEhAdmin()
+      .then((ok) => ok && location.replace(destino))
+      .catch(() => {});
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!email.value.trim() || !senha.value) return mostrarErro('Informe e-mail e senha.');
+      mostrarErro('');
+      botao.disabled = true;
+      try {
+        await entrar(email.value.trim(), senha.value);
+        if (!(await usuarioEhAdmin())) {
+          await sair();
+          return mostrarErro('Este usuário não tem acesso à área da organização.');
+        }
+        location.replace(destino);
+      } catch (err) {
+        console.error(err);
+        mostrarErro('E-mail ou senha incorretos.');
+      } finally {
+        botao.disabled = false;
+      }
+    });
+  </script>
+</Base>

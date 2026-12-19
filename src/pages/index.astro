@@ -1,4 +1,7 @@
 ---
+import Base from '../layouts/Base.astro';
+import { url } from '../lib/url';
+
 const modalidades = [
   { nome: 'Dança', rotulo: 'Música / coreografia', exemplo: 'Ex.: Tua Graça Me Basta — coreografia livre' },
   { nome: 'Canto', rotulo: 'Música (título e artista)', exemplo: 'Ex.: Ninguém Explica Deus — Preto no Branco' },
@@ -9,23 +12,20 @@ const modalidades = [
 ];
 ---
 
-<!doctype html>
-<html lang="pt-BR">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Inscrição — Noite de talentos</title>
-    <meta name="description" content="Ficha de inscrição para a Noite de talentos. Inscrições até 25/01/2027." />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Caveat+Brush&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-  <body>
+<Base
+  title="Inscrição — Noite de talentos"
+  description="Ficha de inscrição para a Noite de talentos. Inscrições até 25/01/2027."
+>
     <main class="page">
       <div class="wrap">
+        <nav class="topo">
+          <a href={url('login/')} class="link-mono">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="5" y="11" width="14" height="10" rx="1"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+            </svg>
+            Área da organização
+          </a>
+        </nav>
         <header class="hero">
           <div class="tag">INSCRIÇÕES ABERTAS</div>
           <h1>Noite de<br /><span class="red">talentos</span></h1>
@@ -289,144 +289,4 @@ const modalidades = [
       adicionarLinha();
     </script>
 
-    <style is:global>
-      :root {
-        --bege: #f1ebdf;
-        --papel: #faf6ee;
-        --preto: #141414;
-        --vermelho: #e0342a;
-        --vermelho-txt: #c42820;
-        --coral: #e8705f;
-        --display: Anton, Impact, sans-serif;
-        --mono: 'Courier Prime', monospace;
-      }
-      * { box-sizing: border-box; }
-      [hidden] { display: none !important; }
-      body {
-        margin: 0;
-        background: var(--bege);
-        color: var(--preto);
-        font-family: Archivo, system-ui, sans-serif;
-      }
-      button { cursor: pointer; font: inherit; }
-      button:focus-visible, input:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 3px; }
-
-      .page { min-height: 100vh; padding: 64px 20px 96px; }
-      .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
-
-      .hero { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
-      .tag {
-        background: var(--vermelho); color: var(--bege);
-        font-family: var(--display); font-size: 20px; letter-spacing: 0.04em;
-        padding: 8px 18px; transform: rotate(-2deg);
-        clip-path: polygon(0 6%, 4% 0, 30% 5%, 58% 0, 86% 6%, 100% 0, 98% 52%, 100% 100%, 70% 94%, 42% 100%, 12% 95%, 0 100%, 2% 48%);
-      }
-      h1 {
-        margin: 0; font-family: var(--display); font-weight: 400;
-        font-size: clamp(56px, 11vw, 104px); line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase;
-      }
-      .red { color: var(--vermelho); }
-      .coral { color: var(--coral); }
-      .hero-sub { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
-      .hero-sub p { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.5; max-width: 420px; }
-      .brush { font-family: 'Caveat Brush', cursive; font-size: 26px; color: var(--vermelho-txt); transform: rotate(-4deg); line-height: 1; }
-
-      .card {
-        position: relative; background: var(--papel); padding: 48px 40px 40px;
-        display: flex; flex-direction: column; gap: 44px; box-shadow: 0 1px 0 #dcd2c2;
-      }
-      .fita { position: absolute; top: -14px; height: 28px; background: var(--coral); }
-      .fita-dir { right: 48px; width: 120px; opacity: 0.85; transform: rotate(4deg); }
-      .fita-esq { left: 40px; width: 110px; opacity: 0.9; transform: rotate(-3deg); }
-
-      fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-      legend { padding: 0; margin-bottom: 16px; display: flex; gap: 12px; align-items: baseline; }
-      .num { font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
-      .titulo { font-family: var(--display); font-size: 28px; text-transform: uppercase; letter-spacing: 0.01em; }
-
-      .tipos { display: flex; flex-wrap: wrap; gap: 12px; }
-      .tipo {
-        flex: 1 1 240px; min-height: 88px; padding: 18px 20px;
-        display: flex; align-items: center; gap: 14px; text-align: left;
-        background: transparent; color: var(--preto); border: 2px solid var(--preto);
-        transition: background 0.15s, color 0.15s;
-      }
-      .tipo[aria-checked='true'] { background: var(--preto); color: var(--bege); }
-      .radio {
-        flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor;
-        display: flex; align-items: center; justify-content: center;
-      }
-      .radio span { width: 10px; height: 10px; border-radius: 50%; }
-      .tipo[aria-checked='true'] .radio span { background: var(--vermelho); }
-      .tipo-txt { display: flex; flex-direction: column; gap: 4px; }
-      .tipo-nome { font-family: var(--display); font-size: 24px; text-transform: uppercase; line-height: 1; }
-      .tipo-hint { font-family: var(--mono); font-size: 13px; }
-
-      .pills { display: flex; flex-wrap: wrap; gap: 10px; }
-      .pill {
-        min-height: 44px; padding: 0 18px; background: transparent; color: var(--preto);
-        border: 2px solid var(--preto); font-family: var(--mono); font-weight: 700; font-size: 14px;
-        letter-spacing: 0.06em; text-transform: uppercase;
-      }
-      .pill[aria-checked='true'] { background: var(--vermelho); color: var(--papel); border-color: var(--vermelho); }
-
-      .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-      .rotulo { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
-      .campo input {
-        height: 44px; width: 100%; border: 0; border-bottom: 2px solid var(--preto); border-radius: 0;
-        background: transparent; font-family: Archivo, sans-serif; font-size: 17px; color: var(--preto); padding: 0 2px;
-      }
-      .campo input::placeholder { color: #8a8178; }
-      .campo input:focus { outline: none; border-bottom-color: var(--vermelho); }
-
-      .participantes { display: flex; flex-direction: column; gap: 18px; }
-      .linha { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
-      .linha .campo { flex: 1 1 200px; }
-      .linha-num { flex: none; width: 28px; padding-bottom: 12px; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
-      .btn-remover {
-        flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
-        background: transparent; border: 0; color: var(--preto);
-      }
-      .btn-add {
-        align-self: flex-start; margin-top: 6px; min-height: 48px; padding: 0 20px;
-        display: flex; align-items: center; gap: 10px; background: transparent; color: var(--preto);
-        border: 2px dashed var(--preto); font-family: var(--mono); font-weight: 700; font-size: 14px;
-        letter-spacing: 0.06em; text-transform: uppercase;
-      }
-
-      .rodape { display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--preto); padding-top: 28px; }
-      .erro { margin: 0; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
-      .rodape-linha { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
-      .versiculo { font-family: var(--mono); font-size: 13px; line-height: 1.5; max-width: 300px; }
-      .btn-enviar {
-        min-height: 60px; padding: 0 36px; background: var(--vermelho); color: var(--papel); border: 0;
-        font-family: var(--display); font-size: 24px; letter-spacing: 0.03em; text-transform: uppercase;
-        box-shadow: 5px 5px 0 var(--preto); transition: transform 0.1s, box-shadow 0.1s;
-      }
-      .btn-enviar:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--preto); }
-      .btn-enviar:disabled { opacity: 0.7; cursor: wait; }
-
-      .sucesso {
-        position: relative; background: var(--preto); color: var(--bege); padding: 56px 40px;
-        display: flex; flex-direction: column; gap: 20px; align-items: flex-start;
-      }
-      .sucesso h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 0.95; text-transform: uppercase; }
-      .sucesso p { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.6; max-width: 460px; }
-      .btn-outline {
-        margin-top: 8px; min-height: 48px; padding: 0 24px; background: transparent; color: var(--bege);
-        border: 2px solid var(--bege); font-family: var(--mono); font-weight: 700; font-size: 14px;
-        letter-spacing: 0.08em; text-transform: uppercase;
-      }
-
-      @media (max-width: 520px) {
-        .page { padding-top: 40px; }
-        .card { padding: 40px 20px 28px; }
-        .sucesso { padding: 48px 24px; }
-        .btn-enviar { width: 100%; }
-      }
-      @media (prefers-reduced-motion: reduce) {
-        * { transition: none !important; scroll-behavior: auto !important; }
-      }
-    </style>
-  </body>
-</html>
+</Base>
