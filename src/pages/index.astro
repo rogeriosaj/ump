@@ -1,0 +1,432 @@
+---
+const modalidades = [
+  { nome: 'Dança', rotulo: 'Música / coreografia', exemplo: 'Ex.: Tua Graça Me Basta — coreografia livre' },
+  { nome: 'Canto', rotulo: 'Música (título e artista)', exemplo: 'Ex.: Ninguém Explica Deus — Preto no Branco' },
+  { nome: 'Teatro', rotulo: 'Título da peça / esquete', exemplo: 'Ex.: O Filho Pródigo' },
+  { nome: 'Instrumental', rotulo: 'Música (título e instrumento)', exemplo: 'Ex.: Grandioso És Tu — violão' },
+  { nome: 'Poesia', rotulo: 'Título do poema e autor', exemplo: 'Ex.: Salmo 23 — declamação' },
+  { nome: 'Outra', rotulo: 'Título da apresentação', exemplo: 'O que será apresentado' },
+];
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Inscrição — Noite de talentos</title>
+    <meta name="description" content="Ficha de inscrição para a Noite de talentos. Inscrições até 25/01/2027." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wght@400;500;600&family=Courier+Prime:wght@400;700&family=Caveat+Brush&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <main class="page">
+      <div class="wrap">
+        <header class="hero">
+          <div class="tag">INSCRIÇÕES ABERTAS</div>
+          <h1>Noite de<br /><span class="red">talentos</span></h1>
+          <div class="hero-sub">
+            <p>Seus talentos também fazem a diferença. Preencha a ficha abaixo até <strong>25/01/2027</strong>.</p>
+            <span class="brush">juntos por algo maior</span>
+          </div>
+        </header>
+
+        <section class="sucesso" id="sucesso" hidden>
+          <div class="fita fita-esq" aria-hidden="true"></div>
+          <svg width="44" height="44" viewBox="0 0 24 24" fill="#E0342A" aria-hidden="true">
+            <path d="M12 2l2.9 6.6 7.1.7-5.4 4.7 1.6 7L12 17.3 5.8 21l1.6-7L2 9.3l7.1-.7z"></path>
+          </svg>
+          <h2>Inscrição<br /><span class="coral">enviada!</span></h2>
+          <p id="resumo"></p>
+          <button type="button" class="btn-outline" id="reiniciar">Nova inscrição</button>
+        </section>
+
+        <form class="card" id="form" novalidate>
+          <div class="fita fita-dir" aria-hidden="true"></div>
+
+          <fieldset>
+            <legend><span class="num">01</span><span class="titulo">Tipo de inscrição</span></legend>
+            <div class="tipos" role="radiogroup" aria-label="Tipo de inscrição">
+              <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="individual">
+                <span class="radio"><span></span></span>
+                <span class="tipo-txt"><span class="tipo-nome">Individual</span><span class="tipo-hint">Só você no palco</span></span>
+              </button>
+              <button type="button" class="tipo" role="radio" aria-checked="false" data-tipo="grupo">
+                <span class="radio"><span></span></span>
+                <span class="tipo-txt"><span class="tipo-nome">Grupo</span><span class="tipo-hint">Dois ou mais participantes</span></span>
+              </button>
+            </div>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="num">02</span><span class="titulo">Modalidade</span></legend>
+            <div class="pills" role="radiogroup" aria-label="Modalidade">
+              {
+                modalidades.map((m) => (
+                  <button
+                    type="button"
+                    class="pill"
+                    role="radio"
+                    aria-checked="false"
+                    data-modalidade={m.nome}
+                    data-rotulo={m.rotulo}
+                    data-exemplo={m.exemplo}
+                  >
+                    {m.nome}
+                  </button>
+                ))
+              }
+            </div>
+            <label class="campo" id="campo-outra" hidden>
+              <span class="rotulo">Qual modalidade?</span>
+              <input type="text" id="outra" maxlength="60" placeholder="Ex.: mímica, stand-up…" />
+            </label>
+            <label class="campo" id="campo-apresentacao" hidden>
+              <span class="rotulo" id="rotulo-apresentacao"></span>
+              <input type="text" id="apresentacao" maxlength="200" />
+            </label>
+          </fieldset>
+
+          <fieldset>
+            <legend><span class="num">03</span><span class="titulo" id="titulo-participantes">Participante</span></legend>
+            <div class="participantes" id="participantes"></div>
+            <button type="button" class="btn-add" id="adicionar" hidden>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C42820" stroke-width="2.6" stroke-linecap="round" aria-hidden="true">
+                <path d="M12 5v14M5 12h14"></path>
+              </svg>
+              Adicionar participante
+            </button>
+          </fieldset>
+
+          <div class="rodape">
+            <p class="erro" id="erro" role="alert" hidden></p>
+            <div class="rodape-linha">
+              <span class="versiculo">1 Pedro 4:10 — cada um sirva aos outros conforme o dom que recebeu.</span>
+              <button type="submit" class="btn-enviar" id="enviar">Enviar inscrição</button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </main>
+
+    <template id="tpl-participante">
+      <div class="linha">
+        <span class="linha-num"></span>
+        <label class="campo">
+          <span class="rotulo">Nome</span>
+          <input type="text" name="nome" maxlength="100" placeholder="Nome completo" autocomplete="name" />
+        </label>
+        <label class="campo">
+          <span class="rotulo">Igreja</span>
+          <input type="text" name="igreja" maxlength="100" placeholder="Igreja local" />
+        </label>
+        <button type="button" class="btn-remover" aria-label="Remover participante">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6L6 18"></path>
+          </svg>
+        </button>
+      </div>
+    </template>
+
+    <script>
+      import { enviarInscricao, type Participante } from '../lib/supabase';
+
+      const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+
+      const form = $<HTMLFormElement>('form');
+      const sucesso = $('sucesso');
+      const resumo = $('resumo');
+      const lista = $('participantes');
+      const tpl = $<HTMLTemplateElement>('tpl-participante');
+      const btnAdd = $<HTMLButtonElement>('adicionar');
+      const btnEnviar = $<HTMLButtonElement>('enviar');
+      const tituloPart = $('titulo-participantes');
+      const erroEl = $('erro');
+      const campoOutra = $('campo-outra');
+      const inputOutra = $<HTMLInputElement>('outra');
+      const campoApresentacao = $('campo-apresentacao');
+      const rotuloApresentacao = $('rotulo-apresentacao');
+      const inputApresentacao = $<HTMLInputElement>('apresentacao');
+
+      let tipo: 'individual' | 'grupo' | null = null;
+      let modalidade: string | null = null;
+      let rotuloAtual = '';
+
+      const tipos = [...document.querySelectorAll<HTMLButtonElement>('.tipo')];
+      const pills = [...document.querySelectorAll<HTMLButtonElement>('.pill')];
+
+      function marcar(grupo: HTMLButtonElement[], alvo: HTMLButtonElement) {
+        grupo.forEach((b) => b.setAttribute('aria-checked', String(b === alvo)));
+      }
+
+      function linhas() {
+        return [...lista.querySelectorAll<HTMLElement>('.linha')];
+      }
+
+      function atualizarParticipantes() {
+        const ls = linhas();
+        const ehGrupo = tipo === 'grupo';
+        ls.forEach((l, i) => {
+          const n = String(i + 1).padStart(2, '0');
+          l.querySelector('.linha-num')!.textContent = n;
+          const rm = l.querySelector<HTMLButtonElement>('.btn-remover')!;
+          rm.hidden = !(ehGrupo && ls.length > 1);
+          rm.setAttribute('aria-label', `Remover participante ${n}`);
+        });
+        btnAdd.hidden = !ehGrupo;
+        tituloPart.textContent = ehGrupo ? `Participantes (${ls.length})` : 'Participante';
+      }
+
+      function adicionarLinha(foco = false) {
+        const frag = tpl.content.cloneNode(true) as DocumentFragment;
+        const linha = frag.querySelector<HTMLElement>('.linha')!;
+        linha.querySelector('.btn-remover')!.addEventListener('click', () => {
+          linha.remove();
+          atualizarParticipantes();
+        });
+        lista.appendChild(frag);
+        atualizarParticipantes();
+        if (foco) linha.querySelector('input')!.focus();
+      }
+
+      function mostrarErro(msg: string) {
+        erroEl.textContent = msg;
+        erroEl.hidden = !msg;
+      }
+
+      tipos.forEach((b) =>
+        b.addEventListener('click', () => {
+          tipo = b.dataset.tipo as 'individual' | 'grupo';
+          marcar(tipos, b);
+          if (tipo === 'individual') linhas().slice(1).forEach((l) => l.remove());
+          atualizarParticipantes();
+          mostrarErro('');
+        }),
+      );
+
+      pills.forEach((b) =>
+        b.addEventListener('click', () => {
+          modalidade = b.dataset.modalidade!;
+          rotuloAtual = b.dataset.rotulo!;
+          marcar(pills, b);
+          campoOutra.hidden = modalidade !== 'Outra';
+          campoApresentacao.hidden = false;
+          rotuloApresentacao.textContent = rotuloAtual;
+          inputApresentacao.placeholder = b.dataset.exemplo!;
+          mostrarErro('');
+        }),
+      );
+
+      btnAdd.addEventListener('click', () => adicionarLinha(true));
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const outra = inputOutra.value.trim();
+        const apresentacao = inputApresentacao.value.trim();
+        const participantes: Participante[] = linhas().map((l) => ({
+          nome: l.querySelector<HTMLInputElement>('[name=nome]')!.value.trim(),
+          igreja: l.querySelector<HTMLInputElement>('[name=igreja]')!.value.trim(),
+        }));
+
+        let erro = '';
+        if (!tipo) erro = 'Escolha se a inscrição é individual ou em grupo.';
+        else if (!modalidade) erro = 'Escolha uma modalidade.';
+        else if (modalidade === 'Outra' && !outra) erro = 'Informe qual é a modalidade.';
+        else if (!apresentacao) erro = `Informe o que será apresentado (${rotuloAtual.toLowerCase()}).`;
+        else if (participantes.some((p) => !p.nome || !p.igreja)) erro = 'Preencha nome e igreja de todos os participantes.';
+        if (erro) return mostrarErro(erro);
+
+        mostrarErro('');
+        btnEnviar.disabled = true;
+        btnEnviar.textContent = 'Enviando…';
+        try {
+          await enviarInscricao({
+            tipo: tipo!,
+            modalidade: modalidade!,
+            modalidade_outra: modalidade === 'Outra' ? outra : null,
+            apresentacao,
+            participantes,
+          });
+          const nomeModalidade = modalidade === 'Outra' ? outra : modalidade!;
+          const resumoTipo = tipo === 'grupo' ? `grupo com ${participantes.length} participantes` : 'individual';
+          resumo.textContent = '';
+          resumo.append(
+            'Recebemos sua inscrição em ',
+            Object.assign(document.createElement('strong'), { textContent: nomeModalidade }),
+            ` com “${apresentacao}” (${resumoTipo}). Em breve entraremos em contato.`,
+          );
+          form.hidden = true;
+          sucesso.hidden = false;
+          sucesso.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) {
+          console.error(err);
+          mostrarErro('Não foi possível enviar agora. Verifique sua conexão e tente novamente.');
+        } finally {
+          btnEnviar.disabled = false;
+          btnEnviar.textContent = 'Enviar inscrição';
+        }
+      });
+
+      $('reiniciar').addEventListener('click', () => {
+        form.reset();
+        tipo = null;
+        modalidade = null;
+        tipos.forEach((b) => b.setAttribute('aria-checked', 'false'));
+        pills.forEach((b) => b.setAttribute('aria-checked', 'false'));
+        campoOutra.hidden = true;
+        campoApresentacao.hidden = true;
+        lista.innerHTML = '';
+        adicionarLinha();
+        sucesso.hidden = true;
+        form.hidden = false;
+        mostrarErro('');
+      });
+
+      adicionarLinha();
+    </script>
+
+    <style is:global>
+      :root {
+        --bege: #f1ebdf;
+        --papel: #faf6ee;
+        --preto: #141414;
+        --vermelho: #e0342a;
+        --vermelho-txt: #c42820;
+        --coral: #e8705f;
+        --display: Anton, Impact, sans-serif;
+        --mono: 'Courier Prime', monospace;
+      }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body {
+        margin: 0;
+        background: var(--bege);
+        color: var(--preto);
+        font-family: Archivo, system-ui, sans-serif;
+      }
+      button { cursor: pointer; font: inherit; }
+      button:focus-visible, input:focus-visible { outline: 3px solid var(--vermelho); outline-offset: 3px; }
+
+      .page { min-height: 100vh; padding: 64px 20px 96px; }
+      .wrap { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 40px; }
+
+      .hero { display: flex; flex-direction: column; gap: 18px; align-items: flex-start; }
+      .tag {
+        background: var(--vermelho); color: var(--bege);
+        font-family: var(--display); font-size: 20px; letter-spacing: 0.04em;
+        padding: 8px 18px; transform: rotate(-2deg);
+        clip-path: polygon(0 6%, 4% 0, 30% 5%, 58% 0, 86% 6%, 100% 0, 98% 52%, 100% 100%, 70% 94%, 42% 100%, 12% 95%, 0 100%, 2% 48%);
+      }
+      h1 {
+        margin: 0; font-family: var(--display); font-weight: 400;
+        font-size: clamp(56px, 11vw, 104px); line-height: 0.92; letter-spacing: -0.01em; text-transform: uppercase;
+      }
+      .red { color: var(--vermelho); }
+      .coral { color: var(--coral); }
+      .hero-sub { display: flex; flex-wrap: wrap; gap: 14px 28px; align-items: center; }
+      .hero-sub p { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.5; max-width: 420px; }
+      .brush { font-family: 'Caveat Brush', cursive; font-size: 26px; color: var(--vermelho-txt); transform: rotate(-4deg); line-height: 1; }
+
+      .card {
+        position: relative; background: var(--papel); padding: 48px 40px 40px;
+        display: flex; flex-direction: column; gap: 44px; box-shadow: 0 1px 0 #dcd2c2;
+      }
+      .fita { position: absolute; top: -14px; height: 28px; background: var(--coral); }
+      .fita-dir { right: 48px; width: 120px; opacity: 0.85; transform: rotate(4deg); }
+      .fita-esq { left: 40px; width: 110px; opacity: 0.9; transform: rotate(-3deg); }
+
+      fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+      legend { padding: 0; margin-bottom: 16px; display: flex; gap: 12px; align-items: baseline; }
+      .num { font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
+      .titulo { font-family: var(--display); font-size: 28px; text-transform: uppercase; letter-spacing: 0.01em; }
+
+      .tipos { display: flex; flex-wrap: wrap; gap: 12px; }
+      .tipo {
+        flex: 1 1 240px; min-height: 88px; padding: 18px 20px;
+        display: flex; align-items: center; gap: 14px; text-align: left;
+        background: transparent; color: var(--preto); border: 2px solid var(--preto);
+        transition: background 0.15s, color 0.15s;
+      }
+      .tipo[aria-checked='true'] { background: var(--preto); color: var(--bege); }
+      .radio {
+        flex: none; width: 22px; height: 22px; border-radius: 50%; border: 2px solid currentColor;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .radio span { width: 10px; height: 10px; border-radius: 50%; }
+      .tipo[aria-checked='true'] .radio span { background: var(--vermelho); }
+      .tipo-txt { display: flex; flex-direction: column; gap: 4px; }
+      .tipo-nome { font-family: var(--display); font-size: 24px; text-transform: uppercase; line-height: 1; }
+      .tipo-hint { font-family: var(--mono); font-size: 13px; }
+
+      .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+      .pill {
+        min-height: 44px; padding: 0 18px; background: transparent; color: var(--preto);
+        border: 2px solid var(--preto); font-family: var(--mono); font-weight: 700; font-size: 14px;
+        letter-spacing: 0.06em; text-transform: uppercase;
+      }
+      .pill[aria-checked='true'] { background: var(--vermelho); color: var(--papel); border-color: var(--vermelho); }
+
+      .campo { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+      .rotulo { font-family: var(--mono); font-size: 13px; text-transform: uppercase; letter-spacing: 0.06em; }
+      .campo input {
+        height: 44px; width: 100%; border: 0; border-bottom: 2px solid var(--preto); border-radius: 0;
+        background: transparent; font-family: Archivo, sans-serif; font-size: 17px; color: var(--preto); padding: 0 2px;
+      }
+      .campo input::placeholder { color: #8a8178; }
+      .campo input:focus { outline: none; border-bottom-color: var(--vermelho); }
+
+      .participantes { display: flex; flex-direction: column; gap: 18px; }
+      .linha { display: flex; flex-wrap: wrap; gap: 12px 16px; align-items: flex-end; }
+      .linha .campo { flex: 1 1 200px; }
+      .linha-num { flex: none; width: 28px; padding-bottom: 12px; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
+      .btn-remover {
+        flex: none; width: 44px; height: 44px; display: flex; align-items: center; justify-content: center;
+        background: transparent; border: 0; color: var(--preto);
+      }
+      .btn-add {
+        align-self: flex-start; margin-top: 6px; min-height: 48px; padding: 0 20px;
+        display: flex; align-items: center; gap: 10px; background: transparent; color: var(--preto);
+        border: 2px dashed var(--preto); font-family: var(--mono); font-weight: 700; font-size: 14px;
+        letter-spacing: 0.06em; text-transform: uppercase;
+      }
+
+      .rodape { display: flex; flex-direction: column; gap: 14px; border-top: 2px solid var(--preto); padding-top: 28px; }
+      .erro { margin: 0; font-family: var(--mono); font-weight: 700; font-size: 14px; color: var(--vermelho-txt); }
+      .rodape-linha { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between; }
+      .versiculo { font-family: var(--mono); font-size: 13px; line-height: 1.5; max-width: 300px; }
+      .btn-enviar {
+        min-height: 60px; padding: 0 36px; background: var(--vermelho); color: var(--papel); border: 0;
+        font-family: var(--display); font-size: 24px; letter-spacing: 0.03em; text-transform: uppercase;
+        box-shadow: 5px 5px 0 var(--preto); transition: transform 0.1s, box-shadow 0.1s;
+      }
+      .btn-enviar:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--preto); }
+      .btn-enviar:disabled { opacity: 0.7; cursor: wait; }
+
+      .sucesso {
+        position: relative; background: var(--preto); color: var(--bege); padding: 56px 40px;
+        display: flex; flex-direction: column; gap: 20px; align-items: flex-start;
+      }
+      .sucesso h2 { margin: 0; font-family: var(--display); font-weight: 400; font-size: 56px; line-height: 0.95; text-transform: uppercase; }
+      .sucesso p { margin: 0; font-family: var(--mono); font-size: 16px; line-height: 1.6; max-width: 460px; }
+      .btn-outline {
+        margin-top: 8px; min-height: 48px; padding: 0 24px; background: transparent; color: var(--bege);
+        border: 2px solid var(--bege); font-family: var(--mono); font-weight: 700; font-size: 14px;
+        letter-spacing: 0.08em; text-transform: uppercase;
+      }
+
+      @media (max-width: 520px) {
+        .page { padding-top: 40px; }
+        .card { padding: 40px 20px 28px; }
+        .sucesso { padding: 48px 24px; }
+        .btn-enviar { width: 100%; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; scroll-behavior: auto !important; }
+      }
+    </style>
+  </body>
+</html>
